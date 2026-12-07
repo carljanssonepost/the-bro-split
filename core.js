@@ -1,3 +1,4 @@
+import {proposeExercise,proposalText,validPolicy} from './progression.js';
 export const clone = x => JSON.parse(JSON.stringify(x));
 const ex=(id,name,weights,goals,extra={})=>({id,name,rest:90,kind:'normal',step:2.5,sets:weights.map((kg,i)=>({kg,target:goals[i],reps:'',done:false})),...extra});
 export const program=[
@@ -8,18 +9,14 @@ export const program=[
 export const initial=()=>({version:1,templates:clone(program),history:[],active:null,settings:{timer:true,rest:90},timer:null});
 export function validState(s){
  if(!s||s.version!==1||!Array.isArray(s.templates)||s.templates.length!==3||!Array.isArray(s.history)||!s.settings||typeof s.settings.timer!=='boolean'||!Number.isFinite(s.settings.rest)||s.settings.rest<0) return false;
- const good=e=>e&&typeof e.id==='string'&&typeof e.name==='string'&&['normal','myo','legs'].includes(e.kind)&&Number.isFinite(e.rest)&&e.rest>=0&&Number.isFinite(e.step)&&e.step>0&&Array.isArray(e.sets)&&e.sets.length>0&&e.sets.every(r=>Number.isFinite(r.kg)&&r.kg>=0&&['string','number'].includes(typeof r.target)&&['string','number'].includes(typeof r.reps)&&typeof r.done==='boolean');
+ const good=e=>e&&validPolicy(e.progression)&&typeof e.id==='string'&&typeof e.name==='string'&&['normal','myo','legs'].includes(e.kind)&&Number.isFinite(e.rest)&&e.rest>=0&&Number.isFinite(e.step)&&e.step>0&&Array.isArray(e.sets)&&e.sets.length>0&&e.sets.every(r=>Number.isFinite(r.kg)&&r.kg>=0&&['string','number'].includes(typeof r.target)&&['string','number'].includes(typeof r.reps)&&typeof r.done==='boolean');
  const session=a=>a&&Number.isInteger(a.day)&&a.day>=0&&a.day<3&&typeof a.started==='string'&&Array.isArray(a.exercises)&&a.exercises.every(good);
  return s.templates.every(t=>typeof t.name==='string'&&Array.isArray(t.exercises)&&t.exercises.every(good))&&(!s.active||session(s.active))&&s.history.every(session)&&(!s.timer||Number.isFinite(s.timer.end));
 }
-export function suggestion(e,i,history){
- const r=e.sets[i]; if(!r.done) return 'Registrera setet för förslag';
- if(e.pain||!e.quality) return 'Behåll vikten · kontrollera teknik, RIR och smärta';
- if(e.kind==='myo') return String(r.reps)==='20+4+4+4'?'Mål uppnått · bekräfta stabil sekvens före viktökning':'Behåll vikten · bygg mot 20+4+4+4';
- if(e.kind==='legs') return e.sets.every(s=>s.done&&Number(s.reps)>=12)?'Båda set ≥12 smärtfritt · överväg minsta viktsteg':'Behåll vikten · båda set ska nå 12 smärtfritt';
- if(Number(r.reps)<Number(r.target)) return 'Behåll vikten · försök nå repsmålet';
- if(e.id==='bench'&&i===0){const prev=history.slice().reverse().find(h=>h.exercises.some(x=>x.id==='bench'));const p=prev?.exercises.find(x=>x.id==='bench');return r.kg===80&&Number(r.reps)>=9&&p?.quality&&!p.pain&&p.sets[0].done&&p.sets[0].kg===80&&Number(p.sets[0].reps)>=9?'Överväg 82,5 kg · kontrollera efterföljande set':'Behåll vikten · 80 × 9 krävs två pass i rad';}
- return r.kg===0?'Repsmål nått · öka tiden/reps manuellt':`Överväg ${String(r.kg+e.step).replace('.',',')} kg · bekräfta nästa repsmål`;
+export function suggestion(e,i,history,day=0){
+ if(!e.sets[i].done)return 'Registrera setet för förslag';
+ const p=proposeExercise(e,[...history,{day,exercises:[e]}],day).proposals[i];
+ return 'Nästa gång: '+proposalText(p,e.unit)+' · '+p.reason;
 }
 
 export function historyLabel(h){return h.imported ? `${h.label || 'Importerad historik'} · datum saknas` : (h.started && Number.isFinite(Date.parse(h.started)) ? new Date(h.started).toLocaleString('sv-SE') : 'Datum saknas');}

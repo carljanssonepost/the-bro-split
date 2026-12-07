@@ -2,3 +2,32 @@
 
 /* History charts */
 .graphcontrols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.graphcontrol{display:block;font-size:14px;color:var(--muted)}.graphcontrol select{font-size:16px;padding:12px;margin-bottom:8px}.graphstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.graphstats small{display:block;font-size:12px}.graphstats strong{display:block;font-size:25px;margin-top:4px}.graphstats strong span{font-size:12px;font-weight:400;color:var(--muted)}.progressplot{width:100%;height:auto;display:block;margin:20px 0}.progressplot text{font-size:14px;fill:#a6b1a4}.pointdetail{border-left:3px solid var(--green);padding:12px;margin:16px 0;background:#111810;border-radius:4px}.pointdetail p{margin:8px 0}.graphtable{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right;white-space:nowrap}summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--green)}nav{flex-wrap:wrap}nav button{min-width:70px}@media(max-width:420px){nav button{font-size:12px;padding:8px 5px}.graphstats strong{font-size:22px}.graphcontrols{gap:8px}.graphcontrols .graphcontrol:first-child{grid-column:1/-1}}
+
+/* v1.3: respect iPhone cutouts in both orientations, including narrow-screen rules. */
+main {
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(35px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+}
+@media (min-width: 421px) {
+  main {
+    padding-top: calc(30px + env(safe-area-inset-top, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+  }
+}
+/* The timer stays in normal flow, then pins below the camera/status safe area. */
+.timer {
+  position: -webkit-sticky;
+  position: sticky;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  z-index: 20;
+  background: #24301d;
+  box-shadow: 0 8px 22px #0006;
+}
+html { scroll-padding-top: calc(118px + env(safe-area-inset-top, 0px)); }
+article { scroll-margin-top: calc(118px + env(safe-area-inset-top, 0px)); }
+
+/* Reviewed next-session proposals */
+.policyeditor{margin:16px 0;padding-top:8px;border-top:1px solid var(--line)}.policyrange{display:grid;grid-template-columns:1fr 1fr;gap:12px}.policyrange label{font-size:13px;color:var(--muted)}.policyrange input{margin-top:5px;font-size:16px}.nextset{padding:14px 0;border-top:1px solid var(--line)}.nextset strong{font-size:16px}.nextset p{margin:8px 0}.nextset small{font-size:12px}.plantag{display:inline-block;margin:5px 0 0 8px;padding:3px 7px;border-radius:6px;font-size:12px;background:#303c28;color:#b5ef67}.plantag.review{color:#ffd090;background:#403323}.policyeditor summary{font-size:14px}
